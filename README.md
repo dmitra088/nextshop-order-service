@@ -1,0 +1,77 @@
+# nextshop-order-service
+
+**Skeleton — Phase 2.** NextShop's orders API: Express 5 + PostgreSQL (Drizzle). For now the cart and placed orders
+live in web-kit's cookie-backed demo stores. This repo holds the structure, tooling, health routes, auth wiring and
+draft tables, ready for the real endpoints.
+
+- Owns `/api/orders/*` behind the gateway (contracts §2). Dev port **4002**, container port 4000.
+- `GET /healthz` and `GET /api/orders/healthz` → `{"ok":true,"service":"order-service","sha":"<GIT_SHA>"}` with
+  `Cache-Control: no-store`.
+- Example route: `GET /api/orders` needs a signed-in customer. `requireUser` asks auth-service's
+  `get-session?disableRefresh=true` with the forwarded cookie, so the route returns 401 without a session and 503 if
+  auth-service is down. It then validates the query and answers
+  `501 {"error":{"code":"not_implemented","message":"Arrives in Phase 2; the zones use web-kit mock data until then."}}`.
+- Writes must be JSON (`requireJson`, otherwise 415) from the gateway origin (`requireSameOrigin`, otherwise 403).
+  There's no CORS.
+
+## Layout
+
+```
+src/
+  index.ts                 env → logger → pg pool → app → listen → graceful shutdown
+  app.ts                   health, JSON + same-origin guards, routers, 404 and error handlers
+  config/env.ts            zod env (local defaults outside production)
+  db/client.ts             Drizzle over the pg Pool (connects lazily), with relations
+  db/schema.ts             draft tables: orders, order_items (+ order_status enum)
+  modules/orders/
+    orders.routes.ts         requireUser for the whole router, then URL → middleware → controller
+    orders.controller.ts     HTTP in/out; takes the user id from res.locals.user, never from the client
+    orders.service.ts        business rules (501 for now)
+    orders.repository.ts     Drizzle queries (draft history query with items)
+    orders.schema.ts         zod request schemas
+migrations/                drizzle-kit output (empty until Phase 2)
+```
+
+Each layer only talks to the next one down. Shared plumbing comes from `@dmitra088/nextshop-service-kit`.
+
+## Configuration
+
+| Var | Local default | Production |
+|---|---|---|
+| `PORT` | `4002` | `4000` (set in the image) |
+| `DATABASE_URL` | `postgres://order_user:order_dev_password@127.0.0.1:55432/order_db` | required |
+| `AUTH_INTERNAL_URL` | `http://localhost:4000` | required (`http://auth-service:4000`) |
+| `PUBLIC_URL` | `http://localhost:3000` | required (`https://dXXXX.cloudfront.net`) |
+| `LOG_LEVEL` | `info` | |
+| `GIT_SHA` | `dev` | baked in from the build arg |
+
+Because of these defaults, `npm run dev` at the workspace root works without a `.env` or a running database. See
+[`.env.example`](.env.example).
+
+## Develop
+
+```sh
+npm run dev -w services/order-service          # tsx watch on :4002
+npm run lint -w services/order-service
+npm run typecheck -w services/order-service
+npm run test -w services/order-service         # app on port 0 + a stub auth-service: health, 401, 501, guards
+npm run build -w services/order-service
+npm run db:generate -w services/order-service  # SQL migrations from src/db/schema.ts → migrations/
+```
+
+## Phase 2 checklist
+
+- Generate and apply the first migration.
+- Implement `OrdersService.listForUser` and order detail. Add place-order to replace web-kit's `orders` cookie: price
+  lines from catalog-service, never from the client; 8% tax; free delivery.
+- Returns, and admin order views behind `requireAdmin({ authInternalUrl })`.
+- Set the repo variable `DEPLOY_ENABLED=true` and add the service to the prod compose file.
+
+## Docker and CI
+
+- `Dockerfile`: multi-stage `node:24-alpine`. `npm ci` takes the GitHub Packages token as a BuildKit secret, then
+  `tsc` and `npm prune --omit=dev --omit=optional`. The runtime runs as non-root with `ENV PORT=4000`, a Node `fetch` healthcheck on
+  `/healthz`, and `CMD ["node","dist/index.js"]`.
+- `ci.yml`: lint, typecheck, test, build on pull requests.
+- `deploy.yml`: calls the shared `deploy-app.yml` with `app: order-service` and `health-path: /api/orders/healthz`,
+  but only when the repo variable `DEPLOY_ENABLED` is `true`. It stays unset until Phase 2.
