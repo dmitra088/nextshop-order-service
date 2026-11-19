@@ -1,0 +1,1214 @@
+{
+  "id": "2d6dde8b-f39b-4e3f-bc0b-cca75c2cc69e",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.addresses": {
+      "name": "addresses",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "line1": {
+          "name": "line1",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "city": {
+          "name": "city",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "postcode": {
+          "name": "postcode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "phone": {
+          "name": "phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "is_default": {
+          "name": "is_default",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "last_used_at": {
+          "name": "last_used_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "addresses_dedupe_unique": {
+          "name": "addresses_dedupe_unique",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lower(\"name\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lower(\"line1\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lower(\"postcode\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "addresses_one_default_per_user": {
+          "name": "addresses_one_default_per_user",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"addresses\".\"is_default\"",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "addresses_name_length": {
+          "name": "addresses_name_length",
+          "value": "char_length(\"addresses\".\"name\") BETWEEN 1 AND 80"
+        },
+        "addresses_line1_length": {
+          "name": "addresses_line1_length",
+          "value": "char_length(\"addresses\".\"line1\") BETWEEN 1 AND 120"
+        },
+        "addresses_city_length": {
+          "name": "addresses_city_length",
+          "value": "char_length(\"addresses\".\"city\") BETWEEN 1 AND 60"
+        },
+        "addresses_postcode_length": {
+          "name": "addresses_postcode_length",
+          "value": "char_length(\"addresses\".\"postcode\") BETWEEN 1 AND 12"
+        },
+        "addresses_phone_length": {
+          "name": "addresses_phone_length",
+          "value": "char_length(\"addresses\".\"phone\") BETWEEN 1 AND 24"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.cart_items": {
+      "name": "cart_items",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "product_id": {
+          "name": "product_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "colour": {
+          "name": "colour",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "qty": {
+          "name": "qty",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "added_at": {
+          "name": "added_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "cart_items_pkey": {
+          "name": "cart_items_pkey",
+          "columns": [
+            "user_id",
+            "product_id",
+            "colour"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "cart_items_qty_range": {
+          "name": "cart_items_qty_range",
+          "value": "\"cart_items\".\"qty\" BETWEEN 1 AND 10"
+        },
+        "cart_items_colour_length": {
+          "name": "cart_items_colour_length",
+          "value": "char_length(\"cart_items\".\"colour\") <= 40"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.order_events": {
+      "name": "order_events",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigint",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "order_events_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "9223372036854775807",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "order_id": {
+          "name": "order_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor": {
+          "name": "actor",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor_id": {
+          "name": "actor_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "at": {
+          "name": "at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "order_events_order_at_idx": {
+          "name": "order_events_order_at_idx",
+          "columns": [
+            {
+              "expression": "order_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "order_events_order_id_orders_id_fk": {
+          "name": "order_events_order_id_orders_id_fk",
+          "tableFrom": "order_events",
+          "tableTo": "orders",
+          "columnsFrom": [
+            "order_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "order_events_status_check": {
+          "name": "order_events_status_check",
+          "value": "\"order_events\".\"status\" IN ('pending', 'failed', 'processing', 'in-transit', 'delivered', 'cancelled')"
+        },
+        "order_events_actor_check": {
+          "name": "order_events_actor_check",
+          "value": "\"order_events\".\"actor\" IN ('user', 'admin', 'system')"
+        },
+        "order_events_actor_id_matches_actor": {
+          "name": "order_events_actor_id_matches_actor",
+          "value": "(\"order_events\".\"actor_id\" IS NULL) = (\"order_events\".\"actor\" = 'system')"
+        },
+        "order_events_note_length": {
+          "name": "order_events_note_length",
+          "value": "\"order_events\".\"note\" IS NULL OR char_length(\"order_events\".\"note\") <= 500"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.order_items": {
+      "name": "order_items",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "order_id": {
+          "name": "order_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "product_id": {
+          "name": "product_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "colour": {
+          "name": "colour",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "qty": {
+          "name": "qty",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "unit_price_cents": {
+          "name": "unit_price_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "order_items_order_id_orders_id_fk": {
+          "name": "order_items_order_id_orders_id_fk",
+          "tableFrom": "order_items",
+          "tableTo": "orders",
+          "columnsFrom": [
+            "order_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "order_items_order_position_unique": {
+          "name": "order_items_order_position_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "order_id",
+            "position"
+          ]
+        },
+        "order_items_order_product_colour_unique": {
+          "name": "order_items_order_product_colour_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "order_id",
+            "product_id",
+            "colour"
+          ]
+        },
+        "order_items_id_order_unique": {
+          "name": "order_items_id_order_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "order_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "order_items_position_not_negative": {
+          "name": "order_items_position_not_negative",
+          "value": "\"order_items\".\"position\" >= 0"
+        },
+        "order_items_name_length": {
+          "name": "order_items_name_length",
+          "value": "char_length(\"order_items\".\"name\") BETWEEN 1 AND 200"
+        },
+        "order_items_colour_length": {
+          "name": "order_items_colour_length",
+          "value": "char_length(\"order_items\".\"colour\") <= 40"
+        },
+        "order_items_qty_range": {
+          "name": "order_items_qty_range",
+          "value": "\"order_items\".\"qty\" BETWEEN 1 AND 10"
+        },
+        "order_items_unit_price_range": {
+          "name": "order_items_unit_price_range",
+          "value": "\"order_items\".\"unit_price_cents\" BETWEEN 1 AND 1000000"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.orders": {
+      "name": "orders",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "order_number": {
+          "name": "order_number",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "nextval('order_number_seq')"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pending'"
+        },
+        "idempotency_key": {
+          "name": "idempotency_key",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "subtotal_cents": {
+          "name": "subtotal_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tax_cents": {
+          "name": "tax_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "delivery_cents": {
+          "name": "delivery_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "total_cents": {
+          "name": "total_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ship_name": {
+          "name": "ship_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ship_line1": {
+          "name": "ship_line1",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ship_city": {
+          "name": "ship_city",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ship_postcode": {
+          "name": "ship_postcode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ship_phone": {
+          "name": "ship_phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "payment_method": {
+          "name": "payment_method",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "payment_last4": {
+          "name": "payment_last4",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "placed_at": {
+          "name": "placed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "estimated_delivery": {
+          "name": "estimated_delivery",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "shipped_at": {
+          "name": "shipped_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "delivered_at": {
+          "name": "delivered_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cancelled_at": {
+          "name": "cancelled_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "stock_release_pending": {
+          "name": "stock_release_pending",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "orders_user_placed_idx": {
+          "name": "orders_user_placed_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "placed_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "orders_status_placed_idx": {
+          "name": "orders_status_placed_idx",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "placed_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "orders_release_pending_idx": {
+          "name": "orders_release_pending_idx",
+          "columns": [
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"orders\".\"stock_release_pending\"",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "orders_order_number_unique": {
+          "name": "orders_order_number_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "order_number"
+          ]
+        },
+        "orders_user_idempotency_key_unique": {
+          "name": "orders_user_idempotency_key_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "user_id",
+            "idempotency_key"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "orders_status_check": {
+          "name": "orders_status_check",
+          "value": "\"orders\".\"status\" IN ('pending', 'failed', 'processing', 'in-transit', 'delivered', 'cancelled')"
+        },
+        "orders_payment_method_check": {
+          "name": "orders_payment_method_check",
+          "value": "\"orders\".\"payment_method\" IN ('card', 'upi', 'netbanking')"
+        },
+        "orders_payment_last4_format": {
+          "name": "orders_payment_last4_format",
+          "value": "\"orders\".\"payment_last4\" IS NULL OR (\"orders\".\"payment_method\" = 'card' AND \"orders\".\"payment_last4\" ~ '^[0-9]{4}$')"
+        },
+        "orders_email_length": {
+          "name": "orders_email_length",
+          "value": "char_length(\"orders\".\"email\") BETWEEN 3 AND 254"
+        },
+        "orders_money_not_negative": {
+          "name": "orders_money_not_negative",
+          "value": "\"orders\".\"subtotal_cents\" >= 0 AND \"orders\".\"tax_cents\" >= 0 AND \"orders\".\"delivery_cents\" >= 0"
+        },
+        "orders_total_adds_up": {
+          "name": "orders_total_adds_up",
+          "value": "\"orders\".\"total_cents\" = \"orders\".\"subtotal_cents\" + \"orders\".\"tax_cents\" + \"orders\".\"delivery_cents\""
+        },
+        "orders_ship_name_length": {
+          "name": "orders_ship_name_length",
+          "value": "char_length(\"orders\".\"ship_name\") BETWEEN 1 AND 80"
+        },
+        "orders_ship_line1_length": {
+          "name": "orders_ship_line1_length",
+          "value": "char_length(\"orders\".\"ship_line1\") BETWEEN 1 AND 120"
+        },
+        "orders_ship_city_length": {
+          "name": "orders_ship_city_length",
+          "value": "char_length(\"orders\".\"ship_city\") BETWEEN 1 AND 60"
+        },
+        "orders_ship_postcode_length": {
+          "name": "orders_ship_postcode_length",
+          "value": "char_length(\"orders\".\"ship_postcode\") BETWEEN 1 AND 12"
+        },
+        "orders_ship_phone_length": {
+          "name": "orders_ship_phone_length",
+          "value": "char_length(\"orders\".\"ship_phone\") BETWEEN 1 AND 24"
+        },
+        "orders_shipped_at_matches_status": {
+          "name": "orders_shipped_at_matches_status",
+          "value": "(\"orders\".\"shipped_at\" IS NOT NULL) = (\"orders\".\"status\" IN ('in-transit', 'delivered'))"
+        },
+        "orders_delivered_at_matches_status": {
+          "name": "orders_delivered_at_matches_status",
+          "value": "(\"orders\".\"delivered_at\" IS NOT NULL) = (\"orders\".\"status\" = 'delivered')"
+        },
+        "orders_cancelled_at_matches_status": {
+          "name": "orders_cancelled_at_matches_status",
+          "value": "(\"orders\".\"cancelled_at\" IS NOT NULL) = (\"orders\".\"status\" = 'cancelled')"
+        },
+        "orders_timestamps_in_order": {
+          "name": "orders_timestamps_in_order",
+          "value": "(\"orders\".\"shipped_at\" IS NULL OR \"orders\".\"shipped_at\" >= \"orders\".\"placed_at\")\n    AND (\"orders\".\"delivered_at\" IS NULL OR \"orders\".\"delivered_at\" >= \"orders\".\"shipped_at\")\n    AND (\"orders\".\"cancelled_at\" IS NULL OR \"orders\".\"cancelled_at\" >= \"orders\".\"placed_at\")"
+        },
+        "orders_failed_has_no_key": {
+          "name": "orders_failed_has_no_key",
+          "value": "\"orders\".\"status\" <> 'failed' OR \"orders\".\"idempotency_key\" IS NULL"
+        },
+        "orders_release_pending_status": {
+          "name": "orders_release_pending_status",
+          "value": "NOT \"orders\".\"stock_release_pending\" OR \"orders\".\"status\" IN ('failed', 'cancelled')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.return_events": {
+      "name": "return_events",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigint",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "return_events_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "9223372036854775807",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "return_id": {
+          "name": "return_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor": {
+          "name": "actor",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor_id": {
+          "name": "actor_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "at": {
+          "name": "at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "return_events_return_at_idx": {
+          "name": "return_events_return_at_idx",
+          "columns": [
+            {
+              "expression": "return_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "return_events_return_id_returns_id_fk": {
+          "name": "return_events_return_id_returns_id_fk",
+          "tableFrom": "return_events",
+          "tableTo": "returns",
+          "columnsFrom": [
+            "return_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "return_events_status_check": {
+          "name": "return_events_status_check",
+          "value": "\"return_events\".\"status\" IN ('requested', 'approved', 'rejected', 'received', 'refunded')"
+        },
+        "return_events_actor_check": {
+          "name": "return_events_actor_check",
+          "value": "\"return_events\".\"actor\" IN ('user', 'admin', 'system')"
+        },
+        "return_events_actor_id_matches_actor": {
+          "name": "return_events_actor_id_matches_actor",
+          "value": "(\"return_events\".\"actor_id\" IS NULL) = (\"return_events\".\"actor\" = 'system')"
+        },
+        "return_events_note_length": {
+          "name": "return_events_note_length",
+          "value": "\"return_events\".\"note\" IS NULL OR char_length(\"return_events\".\"note\") <= 500"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.returns": {
+      "name": "returns",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "return_number": {
+          "name": "return_number",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "nextval('return_number_seq')"
+        },
+        "order_id": {
+          "name": "order_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "order_item_id": {
+          "name": "order_item_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "qty": {
+          "name": "qty",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "refund_method": {
+          "name": "refund_method",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "refund_cents": {
+          "name": "refund_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'requested'"
+        },
+        "requested_at": {
+          "name": "requested_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "approved_at": {
+          "name": "approved_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "rejected_at": {
+          "name": "rejected_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "received_at": {
+          "name": "received_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "refunded_at": {
+          "name": "refunded_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "returns_one_open_per_item": {
+          "name": "returns_one_open_per_item",
+          "columns": [
+            {
+              "expression": "order_item_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"returns\".\"status\" <> 'rejected'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "returns_user_requested_idx": {
+          "name": "returns_user_requested_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "requested_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "returns_status_requested_idx": {
+          "name": "returns_status_requested_idx",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "requested_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "returns_order_id_orders_id_fk": {
+          "name": "returns_order_id_orders_id_fk",
+          "tableFrom": "returns",
+          "tableTo": "orders",
+          "columnsFrom": [
+            "order_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "returns_order_item_fk": {
+          "name": "returns_order_item_fk",
+          "tableFrom": "returns",
+          "tableTo": "order_items",
+          "columnsFrom": [
+            "order_item_id",
+            "order_id"
+          ],
+          "columnsTo": [
+            "id",
+            "order_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "returns_return_number_unique": {
+          "name": "returns_return_number_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "return_number"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "returns_status_check": {
+          "name": "returns_status_check",
+          "value": "\"returns\".\"status\" IN ('requested', 'approved', 'rejected', 'received', 'refunded')"
+        },
+        "returns_reason_check": {
+          "name": "returns_reason_check",
+          "value": "\"returns\".\"reason\" IN ('changed_mind', 'damaged', 'not_as_described', 'wrong_item', 'doesnt_fit')"
+        },
+        "returns_refund_method_check": {
+          "name": "returns_refund_method_check",
+          "value": "\"returns\".\"refund_method\" IN ('original', 'credit')"
+        },
+        "returns_qty_range": {
+          "name": "returns_qty_range",
+          "value": "\"returns\".\"qty\" BETWEEN 1 AND 10"
+        },
+        "returns_refund_not_negative": {
+          "name": "returns_refund_not_negative",
+          "value": "\"returns\".\"refund_cents\" >= 0"
+        },
+        "returns_approved_at_matches_status": {
+          "name": "returns_approved_at_matches_status",
+          "value": "(\"returns\".\"approved_at\" IS NOT NULL) = (\"returns\".\"status\" IN ('approved', 'received', 'refunded'))"
+        },
+        "returns_rejected_at_matches_status": {
+          "name": "returns_rejected_at_matches_status",
+          "value": "(\"returns\".\"rejected_at\" IS NOT NULL) = (\"returns\".\"status\" = 'rejected')"
+        },
+        "returns_received_at_matches_status": {
+          "name": "returns_received_at_matches_status",
+          "value": "(\"returns\".\"received_at\" IS NOT NULL) = (\"returns\".\"status\" IN ('received', 'refunded'))"
+        },
+        "returns_refunded_at_matches_status": {
+          "name": "returns_refunded_at_matches_status",
+          "value": "(\"returns\".\"refunded_at\" IS NOT NULL) = (\"returns\".\"status\" = 'refunded')"
+        },
+        "returns_timestamps_in_order": {
+          "name": "returns_timestamps_in_order",
+          "value": "(\"returns\".\"approved_at\" IS NULL OR \"returns\".\"approved_at\" >= \"returns\".\"requested_at\")\n    AND (\"returns\".\"rejected_at\" IS NULL OR \"returns\".\"rejected_at\" >= \"returns\".\"requested_at\")\n    AND (\"returns\".\"received_at\" IS NULL OR \"returns\".\"received_at\" >= \"returns\".\"approved_at\")\n    AND (\"returns\".\"refunded_at\" IS NULL OR \"returns\".\"refunded_at\" >= \"returns\".\"received_at\")"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.wishlist_items": {
+      "name": "wishlist_items",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "product_id": {
+          "name": "product_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "added_at": {
+          "name": "added_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "wishlist_items_pkey": {
+          "name": "wishlist_items_pkey",
+          "columns": [
+            "user_id",
+            "product_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {
+    "public.order_number_seq": {
+      "name": "order_number_seq",
+      "schema": "public",
+      "increment": "1",
+      "startWith": "1002",
+      "minValue": "1",
+      "maxValue": "2147483647",
+      "cache": "1",
+      "cycle": false
+    },
+    "public.return_number_seq": {
+      "name": "return_number_seq",
+      "schema": "public",
+      "increment": "1",
+      "startWith": "1001",
+      "minValue": "1",
+      "maxValue": "2147483647",
+      "cache": "1",
+      "cycle": false
+    }
+  },
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}
