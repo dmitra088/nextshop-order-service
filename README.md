@@ -1,8 +1,8 @@
 # nextshop-order-service
 
 **Skeleton — Phase 2.** NextShop's orders API: Express 5 + PostgreSQL (Drizzle). For now the cart and placed orders
-live in web-kit's cookie-backed demo stores. This repo holds the structure, tooling, health routes, auth wiring and
-draft tables, ready for the real endpoints.
+live in web-kit's cookie-backed demo stores. This repo holds the structure, tooling, health routes, auth wiring, and
+`order_db`'s schema with its migrations, ready for the real endpoints.
 
 - Owns `/api/orders/*` behind the gateway (contracts §2). Dev port **4002**, container port 4000.
 - `GET /healthz` and `GET /api/orders/healthz` → `{"ok":true,"service":"order-service","sha":"<GIT_SHA>"}` with
@@ -46,14 +46,15 @@ src/
   app.ts                   health, JSON + same-origin guards, routers, 404 and error handlers
   config/env.ts            zod env (local defaults outside production)
   db/client.ts             Drizzle over the pg Pool (connects lazily), with relations
-  db/schema.ts             draft tables: orders, order_items (+ order_status enum)
+  db/schema.ts             order_db as database.md defines it: carts, wishlists, addresses, orders, returns, events
+  db/statuses.ts           statuses and transitions shared by the CHECKs, zod and the code (text + CHECK, never pgEnum)
   modules/orders/
     orders.routes.ts         requireUser for the whole router, then URL → middleware → controller
     orders.controller.ts     HTTP in/out; takes the user id from res.locals.user, never from the client
     orders.service.ts        business rules (501 for now)
-    orders.repository.ts     Drizzle queries (draft history query with items)
+    orders.repository.ts     Drizzle queries (draft history query with items, visible statuses only)
     orders.schema.ts         zod request schemas
-migrations/                drizzle-kit output (empty until Phase 2)
+migrations/                drizzle-kit output: 0000_init.sql and meta/ (commit both with every schema change)
 ```
 
 Each layer only talks to the next one down. Shared plumbing comes from `@dmitra088/nextshop-service-kit`.
@@ -81,11 +82,13 @@ npm run typecheck -w services/order-service
 npm run test -w services/order-service         # app on port 0 + a stub auth-service: health, 401, 501, guards
 npm run build -w services/order-service
 npm run db:generate -w services/order-service  # SQL migrations from src/db/schema.ts → migrations/
+npm run db:check -w services/order-service     # drizzle-kit check (no database needed)
+npm run db:migrate -w services/order-service   # apply them to the local order_db (root `npm run db:migrate`: both)
 ```
 
 ## Phase 2 checklist
 
-- Generate and apply the first migration.
+- Run the migrations at startup (service-kit 0.2.0's `migrateOrExit`) and copy `migrations/` into the image.
 - Implement `OrdersService.listForUser` and order detail. Add place-order to replace web-kit's `orders` cookie: price
   lines from catalog-service, never from the client; 8% tax; free delivery.
 - Returns, and admin order views behind `requireAdmin({ authInternalUrl })`.
@@ -96,6 +99,7 @@ npm run db:generate -w services/order-service  # SQL migrations from src/db/sche
 - `Dockerfile`: multi-stage `node:24-alpine`. `npm ci` takes the GitHub Packages token as a BuildKit secret, then
   `tsc` and `npm prune --omit=dev --omit=optional`. The runtime runs as non-root with `ENV PORT=4000`, a Node `fetch` healthcheck on
   `/healthz`, and `CMD ["node","dist/index.js"]`.
-- `ci.yml`: lint, typecheck, test, build on pull requests.
+- `ci.yml`: lint, typecheck, a check that `migrations/` matches the schema, test and build, on pull requests (or run
+  by hand).
 - `deploy.yml`: calls the shared `deploy-app.yml` with `app: order-service` and `health-path: /api/orders/healthz`,
   but only when the repo variable `DEPLOY_ENABLED` is `true`. It stays unset until Phase 2.
