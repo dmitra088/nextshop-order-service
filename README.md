@@ -1,5 +1,12 @@
 # nextshop-order-service
 
+[![CI](https://github.com/dmitra088/nextshop-order-service/actions/workflows/ci.yml/badge.svg)](https://github.com/dmitra088/nextshop-order-service/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+> Part of **[NextShop](https://github.com/dmitra088/nextshop-infra)**: Next.js 16 multi-zone microfrontends with Express 5 + PostgreSQL
+> services. [Live demo](https://140-245-254-0.sslip.io) · [Architecture](https://github.com/dmitra088/nextshop-infra/blob/main/docs/architecture.md) ·
+> [All ten repos](https://github.com/dmitra088/nextshop-infra#repos)
+
 **Skeleton — Phase 2.** NextShop's orders API: Express 5 + PostgreSQL (Drizzle). For now the cart and placed orders
 live in web-kit's cookie-backed demo stores. This repo holds the structure, tooling, health routes, auth wiring, and
 `order_db`'s schema with its migrations, ready for the real endpoints.
@@ -103,3 +110,7 @@ npm run db:migrate -w services/order-service   # apply them to the local order_d
   by hand).
 - `deploy.yml`: calls the shared `deploy-app.yml` with `app: order-service` and `health-path: /api/orders/healthz`,
   but only when the repo variable `DEPLOY_ENABLED` is `true`. It stays unset until Phase 2.
+
+## License
+
+[MIT](LICENSE) © 2026 Debjoy Mitra
