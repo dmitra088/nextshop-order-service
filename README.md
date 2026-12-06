@@ -5,7 +5,7 @@
 
 > Part of **[NextShop](https://github.com/dmitra088/nextshop-infra)**: Next.js 16 multi-zone microfrontends with Express 5 + PostgreSQL
 > services. [Live demo](https://140-245-254-0.sslip.io) · [Architecture](https://github.com/dmitra088/nextshop-infra/blob/main/docs/architecture.md) ·
-> [All ten repos](https://github.com/dmitra088/nextshop-infra#repos)
+> [All eleven repos](https://github.com/dmitra088/nextshop-infra#repos)
 
 **Skeleton — Phase 2.** NextShop's orders API: Express 5 + PostgreSQL (Drizzle). For now the cart and placed orders
 live in web-kit's cookie-backed demo stores. This repo holds the structure, tooling, health routes, auth wiring, and
